@@ -20,7 +20,7 @@ if [ "$TOOL_NAME" = "Read" ]; then
   LOWER_BASE=$(echo "$BASENAME" | tr '[:upper:]' '[:lower:]')
 
   if echo "$LOWER_BASE" | grep -qE '(credentials|tokens?|private[_-]?key|auth[_-]?config|service[_-]?account)\.(json|yaml|yml|env)$'; then
-    jq -n '{"decision":"block","reason":"⛔ 認証情報・トークンを含む設定ファイルの直接読み取りはブロックされています。"}\'
+    jq -n '{"decision":"block","reason":"⛔ 認証情報・トークンを含む設定ファイルの直接読み取りはブロックされています。"}'
     exit 2
   fi
 fi
@@ -31,7 +31,7 @@ if [ "$TOOL_NAME" = "Bash" ]; then
 
   # cat/head/tail で認証情報ファイルを読もうとしている
   if echo "$COMMAND" | grep -qiE '(cat|head|tail|less|more)\s.*(credentials|tokens?|private[_-]?key|auth[_-]?config|service[_-]?account)\.(json|yaml|yml|env)'; then
-    jq -n '{"decision":"block","reason":"⛔ 認証情報・トークンを含む設定ファイルのcat読み取りはブロックされています。"}\'
+    jq -n '{"decision":"block","reason":"⛔ 認証情報・トークンを含む設定ファイルのcat読み取りはブロックされています。"}'
     exit 2
   fi
 fi
