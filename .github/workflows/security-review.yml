@@ -1,0 +1,45 @@
+name: Claude Security Review
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Get changed files
+        id: changed
+        run: |
+          git diff --name-only HEAD~1 HEAD > changed_files.txt
+          echo "Changed files:"
+          cat changed_files.txt
+
+      - name: Security Review with Claude
+        uses: anthropics/claude-code-action@beta
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          direct_prompt: |
+            以下の変更されたファイルのセキュリティレビューを実施してください。
+
+            確認項目:
+            1. APIキー・パスワード・トークン等の秘密情報がハードコードされていないか
+            2. SQLインジェクション・コマンドインジェクションの脆弱性
+            3. 認証・認可の問題
+            4. 外部入力のバリデーション不足
+            5. 危険な権限設定（chmod 777等）
+
+            変更ファイル一覧: $(cat changed_files.txt)
+
+            問題がない場合は「✅ セキュリティレビュー: 問題なし」と出力してください。
+            問題がある場合は「⚠️ セキュリティレビュー: 要確認」として問題点を列挙してください。
